@@ -1,0 +1,62 @@
+{
+  "debate_rounds": 1,
+  "max_debate_rounds": 3,
+  "timeout_s": 300,
+  "max_retries": 2,
+  "backoff_base_s": 5,
+  "backoff_max_s": 60,
+  "max_concurrent": 3,
+  "breaker": { "failure_threshold": 3, "recovery_s": 300 },
+  "allow_paid_api": false,
+  "seats": ["claude", "agy", "kiro", "gemini"],
+  "synthesis_order": ["claude", "agy", "kiro"],
+  "agents": {
+    "claude": {
+      "enabled": true,
+      "billing": "subscription",
+      "role": "lead orchestrator and critical reviewer",
+      "capabilities": ["analysis", "code", "architecture", "security", "research", "synthesis"],
+      "fallbacks": ["agy", "kiro"],
+      "exe": "claude",
+      "input": "stdin",
+      "args": ["-p", "--model", "sonnet", "--tools", "", "--no-session-persistence", "--setting-sources", "project"],
+      "repo_args": ["-p", "--model", "sonnet", "--tools", "Read,Grep,Glob", "--allowedTools", "Read,Grep,Glob", "--no-session-persistence", "--setting-sources", "project"]
+    },
+    "agy": {
+      "enabled": true,
+      "billing": "subscription",
+      "role": "independent engineer who proposes alternative approaches and challenges weak assumptions",
+      "capabilities": ["analysis", "code", "architecture", "security", "research", "synthesis"],
+      "fallbacks": ["kiro", "gemini", "claude"],
+      "timeout_s": 480,
+      "exe": "agy",
+      "input": "arg",
+      "args": ["--mode", "plan", "-p"],
+      "repo_args": ["--mode", "plan", "-p"]
+    },
+    "kiro": {
+      "enabled": true,
+      "billing": "subscription",
+      "role": "software architecture, security and maintainability reviewer",
+      "capabilities": ["analysis", "code", "architecture", "security", "synthesis"],
+      "fallbacks": ["claude", "gemini", "agy"],
+      "exe": "kiro-cli",
+      "exe_fallbacks": ["%LOCALAPPDATA%/Kiro-Cli/kiro-cli.exe"],
+      "input": "stdin",
+      "args": ["chat", "--no-interactive", "--trust-tools=", "--wrap", "never"],
+      "repo_args": ["chat", "--no-interactive", "--trust-tools=fs_read", "--wrap", "never"]
+    },
+    "gemini": {
+      "enabled": false,
+      "disabled_reason": "Google ended Gemini CLI for personal accounts; needs a GEMINI_API_KEY (paid) - enable after a real test passes",
+      "billing": "paid_api",
+      "role": "independent researcher who looks for missing information and evidence",
+      "capabilities": ["analysis", "code", "research"],
+      "fallbacks": ["agy", "kiro", "claude"],
+      "exe": "gemini",
+      "input": "stdin",
+      "args": ["-p", " ", "--approval-mode", "plan", "-o", "text", "--skip-trust"],
+      "repo_args": ["-p", " ", "--approval-mode", "plan", "-o", "text", "--skip-trust"]
+    }
+  }
+}
